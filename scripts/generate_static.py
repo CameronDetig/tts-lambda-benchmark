@@ -16,9 +16,9 @@ AUDIO_DIR = DOCS_DIR / "audio"
 
 PRESETS = [
     {
-        "id": "numbers_dates",
-        "label": "Numbers & Dates",
-        "text": "Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds.",
+        "id": "coffee_order",
+        "label": "Coffee Shop Order",
+        "text": "Hi there! Could I get a medium iced oat milk latte with an extra shot of espresso, please?",
     },
     {
         "id": "conversational",
