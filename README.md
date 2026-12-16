@@ -2,6 +2,8 @@
 
 Interactive local UI and CPU benchmark comparing lightweight, reputable, non-Chinese open-source Text-to-Speech (TTS) models from Hugging Face for **AWS Lambda** suitability.
 
+**Live Static Comparison (GitHub Pages):** https://camerondetig.github.io/tts-lambda-benchmark/
+
 ## Included Models
 
 - **Piper TTS (`rhasspy/piper-voices`)** — Open Home Foundation (Switzerland/US)
