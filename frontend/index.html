@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Lambda TTS Benchmark — Open-Source Non-Chinese Models</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-alt: #182132;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .prompt-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .presets span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 1220px;
+    }
+    th, td {
+      padding: 12px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--panel-alt);
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover td {
+      background: rgba(59, 130, 246, 0.04);
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge.ok { color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
+    .badge.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .player-cell {
+      min-width: 260px;
+    }
+    .player-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+    audio {
+      width: 100%;
+      height: 34px;
+    }
+    .metrics {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .metrics strong {
+      color: var(--text);
+    }
+    .error-msg {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--danger);
+    }
+    .status-line {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AWS Lambda TTS Benchmark</h1>
+        <p class="subtitle">
+          Interactive local CPU evaluation &amp; comparison matrix of lightweight, reputable, non-Chinese open-source TTS models from Hugging Face.
+        </p>
+      </div>
+      <div>
+        <button id="exportCsvBtn" type="button">Download Matrix CSV</button>
+      </div>
+    </header>
+
+    <section class="card prompt-row">
+      <textarea id="textInput" placeholder="Enter text to synthesize across models...">Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds.</textarea>
+      <div class="controls">
+        <div class="presets">
+          <span>Presets:</span>
+          <button type="button" class="preset-btn" data-text="Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds.">Numbers &amp; Dates</button>
+          <button type="button" class="preset-btn" data-text="Welcome back! Your order number 8492 is out for delivery and should arrive by 3:30 PM.">Conversational</button>
+          <button type="button" class="preset-btn" data-text="ONNX Runtime executes quantized neural networks efficiently on serverless CPU architectures.">Technical</button>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span id="globalStatus" class="status-line">First run per model downloads weights from Hugging Face.</span>
+          <button id="runAllBtn" class="primary" type="button">Synthesize All Models</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Playback &amp; Live CPU Metrics</th>
+            <th>Origin / Reputability</th>
+            <th>Hugging Face Repo</th>
+            <th>Params / Size</th>
+            <th>Expected CPU RTF</th>
+            <th>Quality</th>
+            <th>License</th>
+            <th>AWS Lambda Packaging</th>
+            <th>Streaming</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="modelsBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const textInput = document.getElementById("textInput");
+    const modelsBody = document.getElementById("modelsBody");
+    const runAllBtn = document.getElementById("runAllBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const globalStatus = document.getElementById("globalStatus");
+
+    let catalog = [];
+    const latestResults = {};
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        textInput.value = btn.dataset.text;
+      });
+    });
+
+    async function loadModels() {
+      const res = await fetch("/api/models");
+      const data = await res.json();
+      catalog = data.models || [];
+      renderTable();
+    }
+
+    function renderTable() {
+      modelsBody.innerHTML = "";
+      for (const m of catalog) {
+        const tr = document.createElement("tr");
+        const voiceOptions = (m.voices || [])
+          .map((v) => `<option value="${v}" ${v === m.default_voice ? "selected" : ""}>${v}</option>`)
+          .join("");
+
+        const zipFriendly = m.lambda_packaging.includes("Zip");
+        tr.innerHTML = `
+          <td>
+            <strong>${m.name}</strong><br />
+            <span id="loaded-${m.id}" class="badge ${m.loaded ? "ok" : ""}">
+              ${m.loaded ? "Warm in RAM" : "Cold (not loaded)"}
+            </span>
+          </td>
+          <td class="player-cell">
+            <div class="player-actions">
+              <select id="voice-${m.id}">${voiceOptions}</select>
+              <button type="button" id="btn-${m.id}" onclick="runModel('${m.id}')">Generate</button>
+            </div>
+            <div id="player-wrap-${m.id}"></div>
+            <div id="metrics-${m.id}" class="metrics"></div>
+            <div id="error-${m.id}" class="error-msg"></div>
+          </td>
+          <td>${m.origin}</td>
+          <td class="mono">${m.hf_repo}</td>
+          <td>${m.params}<br /><span class="mono">${m.disk_size}</span></td>
+          <td class="mono">${m.cpu_rtf}</td>
+          <td>${m.quality}</td>
+          <td>${m.license}</td>
+          <td>
+            <span class="badge ${zipFriendly ? "ok" : "warn"}">${m.lambda_packaging}</span>
+          </td>
+          <td>${m.streaming}</td>
+          <td>${m.notes}</td>
+        `;
+        modelsBody.appendChild(tr);
+      }
+    }
+
+    async function runModel(modelId) {
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById(`btn-${modelId}`);
+      const voiceEl = document.getElementById(`voice-${modelId}`);
+      const metricsEl = document.getElementById(`metrics-${modelId}`);
+      const errorEl = document.getElementById(`error-${modelId}`);
+      const playerWrap = document.getElementById(`player-wrap-${modelId}`);
+      const loadedBadge = document.getElementById(`loaded-${modelId}`);
+
+      btn.disabled = true;
+      btn.textContent = "Running...";
+      errorEl.textContent = "";
+      metricsEl.textContent = "Synthesizing on CPU (downloading weights if first run)...";
+
+      try {
+        const res = await fetch("/api/synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model_id: modelId,
+            text,
+            voice: voiceEl ? voiceEl.value : null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+
+        latestResults[modelId] = data;
+        loadedBadge.textContent = "Warm in RAM";
+        loadedBadge.classList.add("ok");
+
+        playerWrap.innerHTML = `<audio controls src="data:audio/wav;base64,${data.audio_base64}"></audio>`;
+        const coldNote = data.cold_loaded ? `Cold load: <strong>${data.load_time_s}s</strong> | ` : "Warm | ";
+        metricsEl.innerHTML = `${coldNote}Infer: <strong>${data.inference_time_s}s</strong> | Audio: <strong>${data.audio_duration_s}s</strong> | RTF: <strong>${data.rtf}</strong>`;
+      } catch (err) {
+        errorEl.textContent = `Error: ${err.message}`;
+        metricsEl.textContent = "";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate";
+      }
+    }
+
+    runAllBtn.addEventListener("click", async () => {
+      runAllBtn.disabled = true;
+      globalStatus.textContent = "Running models sequentially on CPU...";
+      for (const m of catalog) {
+        await runModel(m.id);
+      }
+      globalStatus.textContent = "All models finished.";
+      runAllBtn.disabled = false;
+    });
+
+    exportCsvBtn.addEventListener("click", () => {
+      const headers = [
+        "Model", "Origin", "HuggingFace Repo", "Params", "Disk Size",
+        "Expected CPU RTF", "Quality", "License", "AWS Lambda Packaging",
+        "Streaming", "Notes", "Measured Cold Load (s)", "Measured Inference (s)",
+        "Measured Audio Duration (s)", "Measured RTF"
+      ];
+      const rows = catalog.map((m) => {
+        const r = latestResults[m.id] || {};
+        return [
+          m.name, m.origin, m.hf_repo, m.params, m.disk_size,
+          m.cpu_rtf, m.quality, m.license, m.lambda_packaging,
+          m.streaming, m.notes,
+          r.load_time_s ?? "", r.inference_time_s ?? "",
+          r.audio_duration_s ?? "", r.rtf ?? ""
+        ];
+      });
+      const csv = [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tts_lambda_benchmark.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    loadModels();
+  </script>
+</body>
+</html>
