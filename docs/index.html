@@ -352,12 +352,28 @@
         globalStatus.textContent = "Pre-rendered audio samples loaded.";
 
         const [catRes, manRes] = await Promise.all([
-          fetch("data/catalog.json"),
-          fetch("data/manifest.json"),
+          fetch("data/catalog.json", { cache: "no-store" }),
+          fetch("data/manifest.json", { cache: "no-store" }),
         ]);
         const catData = await catRes.json();
         staticManifest = await manRes.json();
         catalog = catData.models || [];
+
+        if (Array.isArray(staticManifest.presets) && staticManifest.presets.length > 0) {
+          const presetsWrap = document.getElementById("presetsWrap");
+          presetsWrap.innerHTML = "<span>Presets:</span>";
+          for (const p of staticManifest.presets) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "preset-btn";
+            btn.dataset.id = p.id;
+            btn.dataset.text = p.text;
+            btn.textContent = p.label;
+            presetsWrap.appendChild(btn);
+          }
+          bindPresetButtons();
+        }
+
         renderTable();
 
         const firstBtn = document.querySelector(".preset-btn");
