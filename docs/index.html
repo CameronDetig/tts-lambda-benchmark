@@ -188,6 +188,13 @@
       font-family: var(--mono);
       font-size: 0.8rem;
     }
+    a.hf-link {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+    a.hf-link:hover {
+      text-decoration: underline;
+    }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -413,7 +420,7 @@
             <div id="error-${m.id}" class="error-msg"></div>
           </td>
           <td>${m.origin}</td>
-          <td class="mono">${m.hf_repo}</td>
+          <td class="mono"><a class="hf-link" href="https://huggingface.co/${m.hf_repo}" target="_blank" rel="noopener noreferrer">${m.hf_repo}</a></td>
           <td>${m.params}<br /><span class="mono">${m.disk_size}</span></td>
           <td class="mono">${m.cpu_rtf}</td>
           <td>${m.quality}</td>
