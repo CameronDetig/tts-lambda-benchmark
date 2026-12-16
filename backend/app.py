@@ -12,10 +12,11 @@ from pydantic import BaseModel, Field
 from backend.models_catalog import get_catalog_dicts
 from backend.runners import REGISTRY
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 
 app = FastAPI(title="TTS Lambda Benchmark", version="0.1.0")
-app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+app.mount("/data", StaticFiles(directory=str(DOCS_DIR / "data")), name="data")
+app.mount("/audio", StaticFiles(directory=str(DOCS_DIR / "audio")), name="audio")
 
 
 class SynthesizeRequest(BaseModel):
@@ -26,7 +27,7 @@ class SynthesizeRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
-    html_path = FRONTEND_DIR / "index.html"
+    html_path = DOCS_DIR / "index.html"
     return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
 
 

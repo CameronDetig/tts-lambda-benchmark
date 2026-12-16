@@ -1,0 +1,177 @@
+{
+  "presets": [
+    {
+      "id": "numbers_dates",
+      "label": "Numbers & Dates",
+      "text": "Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds."
+    },
+    {
+      "id": "conversational",
+      "label": "Conversational",
+      "text": "Welcome back! Your order number 8492 is out for delivery and should arrive by 3:30 PM."
+    },
+    {
+      "id": "technical",
+      "label": "Technical",
+      "text": "ONNX Runtime executes quantized neural networks efficiently on serverless CPU architectures."
+    }
+  ],
+  "samples": {
+    "numbers_dates": {
+      "piper": {
+        "audio_url": "audio/numbers_dates/piper.wav",
+        "voice": "en_US-lessac-medium",
+        "cold_loaded": true,
+        "load_time_s": 0.457,
+        "inference_time_s": 0.274,
+        "audio_duration_s": 9.961,
+        "rtf": 0.028,
+        "sample_rate": 22050
+      },
+      "kittentts-nano": {
+        "audio_url": "audio/numbers_dates/kittentts-nano.wav",
+        "voice": "expr-voice-2-f",
+        "cold_loaded": true,
+        "load_time_s": 1.933,
+        "inference_time_s": 0.539,
+        "audio_duration_s": 15.192,
+        "rtf": 0.035,
+        "sample_rate": 24000
+      },
+      "supertonic": {
+        "audio_url": "audio/numbers_dates/supertonic.wav",
+        "voice": "M1",
+        "cold_loaded": true,
+        "load_time_s": 0.206,
+        "inference_time_s": 0.513,
+        "audio_duration_s": 11.773,
+        "rtf": 0.044,
+        "sample_rate": 44100
+      },
+      "kokoro": {
+        "audio_url": "audio/numbers_dates/kokoro.wav",
+        "voice": "af_heart",
+        "cold_loaded": true,
+        "load_time_s": 0.508,
+        "inference_time_s": 2.384,
+        "audio_duration_s": 10.752,
+        "rtf": 0.222,
+        "sample_rate": 24000
+      },
+      "phonon": {
+        "audio_url": "audio/numbers_dates/phonon.wav",
+        "voice": "default",
+        "cold_loaded": true,
+        "load_time_s": 0.546,
+        "inference_time_s": 0.378,
+        "audio_duration_s": 10.08,
+        "rtf": 0.037,
+        "sample_rate": 24000
+      }
+    },
+    "conversational": {
+      "piper": {
+        "audio_url": "audio/conversational/piper.wav",
+        "voice": "en_US-lessac-medium",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.148,
+        "audio_duration_s": 6.571,
+        "rtf": 0.023,
+        "sample_rate": 22050
+      },
+      "kittentts-nano": {
+        "audio_url": "audio/conversational/kittentts-nano.wav",
+        "voice": "expr-voice-2-f",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.362,
+        "audio_duration_s": 10.967,
+        "rtf": 0.033,
+        "sample_rate": 24000
+      },
+      "supertonic": {
+        "audio_url": "audio/conversational/supertonic.wav",
+        "voice": "M1",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.389,
+        "audio_duration_s": 8.081,
+        "rtf": 0.048,
+        "sample_rate": 44100
+      },
+      "kokoro": {
+        "audio_url": "audio/conversational/kokoro.wav",
+        "voice": "af_heart",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 1.695,
+        "audio_duration_s": 7.829,
+        "rtf": 0.217,
+        "sample_rate": 24000
+      },
+      "phonon": {
+        "audio_url": "audio/conversational/phonon.wav",
+        "voice": "default",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.28,
+        "audio_duration_s": 7.2,
+        "rtf": 0.039,
+        "sample_rate": 24000
+      }
+    },
+    "technical": {
+      "piper": {
+        "audio_url": "audio/technical/piper.wav",
+        "voice": "en_US-lessac-medium",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.125,
+        "audio_duration_s": 5.666,
+        "rtf": 0.022,
+        "sample_rate": 22050
+      },
+      "kittentts-nano": {
+        "audio_url": "audio/technical/kittentts-nano.wav",
+        "voice": "expr-voice-2-f",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.358,
+        "audio_duration_s": 11.017,
+        "rtf": 0.033,
+        "sample_rate": 24000
+      },
+      "supertonic": {
+        "audio_url": "audio/technical/supertonic.wav",
+        "voice": "M1",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.333,
+        "audio_duration_s": 7.036,
+        "rtf": 0.047,
+        "sample_rate": 44100
+      },
+      "kokoro": {
+        "audio_url": "audio/technical/kokoro.wav",
+        "voice": "af_heart",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 1.437,
+        "audio_duration_s": 6.571,
+        "rtf": 0.219,
+        "sample_rate": 24000
+      },
+      "phonon": {
+        "audio_url": "audio/technical/phonon.wav",
+        "voice": "default",
+        "cold_loaded": false,
+        "load_time_s": 0.0,
+        "inference_time_s": 0.197,
+        "audio_duration_s": 6.08,
+        "rtf": 0.032,
+        "sample_rate": 24000
+      }
+    }
+  }
+}

@@ -23,6 +23,21 @@ Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 - The first run for each model downloads its weights from Hugging Face into `.models_cache/` and reports both **Cold Load** and **Inference** times alongside **Real-Time Factor (RTF)**.
 - Click **Download Matrix CSV** to export the full comparison table + your measured local metrics to a spreadsheet.
 
+## GitHub Pages (Static Comparison Mode)
+
+The `docs/` directory contains `docs/index.html`, pre-rendered `.wav` samples for 3 preset prompts across all 5 models (`docs/audio/`), and their measured CPU metrics (`docs/data/manifest.json`).
+
+To enable GitHub Pages:
+1. Go to your repository **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select `main` and `/docs`, and click **Save**.
+
+When hosted on GitHub Pages, the UI automatically runs in **Static GitHub Pages Mode** and prompts visitors to clone and run the repo locally if they want to synthesize custom text.
+
+To regenerate the static samples after adding a new model:
+```bash
+PYTHONPATH=. .venv/bin/python scripts/generate_static.py
+```
+
 ## Adding a New Model
 
 The benchmark is designed to be extensible without touching the UI or FastAPI routes:

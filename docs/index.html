@@ -38,7 +38,7 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 16px;
     }
@@ -52,6 +52,25 @@
       margin: 4px 0 0;
       color: var(--muted);
       font-size: 0.92rem;
+    }
+    .banner {
+      display: none;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+    .banner.visible {
+      display: block;
+    }
+    .banner code {
+      font-family: var(--mono);
+      background: var(--panel-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.82rem;
     }
     .card {
       background: var(--panel);
@@ -67,7 +86,7 @@
     }
     textarea {
       width: 100%;
-      min-height: 86px;
+      min-height: 82px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -76,6 +95,10 @@
       font-size: 0.98rem;
       font-family: inherit;
       resize: vertical;
+    }
+    textarea[readonly] {
+      opacity: 0.85;
+      cursor: default;
     }
     textarea:focus {
       outline: 2px solid var(--accent);
@@ -112,6 +135,10 @@
     button:hover:not(:disabled) {
       border-color: var(--accent);
     }
+    button.active-preset {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.2);
+    }
     button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -137,7 +164,7 @@
       min-width: 1220px;
     }
     th, td {
-      padding: 12px 12px;
+      padding: 12px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
@@ -220,25 +247,33 @@
       <div>
         <h1>AWS Lambda TTS Benchmark</h1>
         <p class="subtitle">
-          Interactive local CPU evaluation &amp; comparison matrix of lightweight, reputable, non-Chinese open-source TTS models from Hugging Face.
+          Comparison matrix &amp; audio evaluation of lightweight, reputable, non-Chinese open-source TTS models from Hugging Face.
         </p>
       </div>
-      <div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="modeBadge" class="badge">Detecting mode...</span>
         <button id="exportCsvBtn" type="button">Download Matrix CSV</button>
       </div>
     </header>
 
+    <div id="staticBanner" class="banner">
+      <strong>Static GitHub Pages Mode:</strong> Select one of the pre-rendered text presets below to compare audio playback and measured CPU metrics across all 5 models.
+      <br />
+      Want to type in your own custom text? Clone the repository and run the FastAPI server locally:
+      <code>git clone https://github.com/CameronDetig/tts-lambda-benchmark.git &amp;&amp; cd tts-lambda-benchmark &amp;&amp; .venv/bin/uvicorn backend.app:app</code>
+    </div>
+
     <section class="card prompt-row">
       <textarea id="textInput" placeholder="Enter text to synthesize across models...">Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds.</textarea>
       <div class="controls">
-        <div class="presets">
+        <div id="presetsWrap" class="presets">
           <span>Presets:</span>
-          <button type="button" class="preset-btn" data-text="Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds.">Numbers &amp; Dates</button>
-          <button type="button" class="preset-btn" data-text="Welcome back! Your order number 8492 is out for delivery and should arrive by 3:30 PM.">Conversational</button>
-          <button type="button" class="preset-btn" data-text="ONNX Runtime executes quantized neural networks efficiently on serverless CPU architectures.">Technical</button>
+          <button type="button" class="preset-btn" data-id="numbers_dates" data-text="Hello! On Tuesday, December 16th, 2026, our AWS Lambda function synthesized 42 requests in under 150 milliseconds.">Numbers &amp; Dates</button>
+          <button type="button" class="preset-btn" data-id="conversational" data-text="Welcome back! Your order number 8492 is out for delivery and should arrive by 3:30 PM.">Conversational</button>
+          <button type="button" class="preset-btn" data-id="technical" data-text="ONNX Runtime executes quantized neural networks efficiently on serverless CPU architectures.">Technical</button>
         </div>
         <div style="display:flex; gap:10px; align-items:center;">
-          <span id="globalStatus" class="status-line">First run per model downloads weights from Hugging Face.</span>
+          <span id="globalStatus" class="status-line"></span>
           <button id="runAllBtn" class="primary" type="button">Synthesize All Models</button>
         </div>
       </div>
@@ -249,7 +284,7 @@
         <thead>
           <tr>
             <th>Model</th>
-            <th>Playback &amp; Live CPU Metrics</th>
+            <th>Playback &amp; CPU Metrics</th>
             <th>Origin / Reputability</th>
             <th>Hugging Face Repo</th>
             <th>Params / Size</th>
@@ -272,21 +307,62 @@
     const runAllBtn = document.getElementById("runAllBtn");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
     const globalStatus = document.getElementById("globalStatus");
+    const staticBanner = document.getElementById("staticBanner");
+    const modeBadge = document.getElementById("modeBadge");
 
+    let isStaticMode = false;
     let catalog = [];
+    let staticManifest = null;
     const latestResults = {};
 
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        textInput.value = btn.dataset.text;
+    function bindPresetButtons() {
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active-preset"));
+          btn.classList.add("active-preset");
+          textInput.value = btn.dataset.text;
+          if (isStaticMode) {
+            applyStaticPreset(btn.dataset.id);
+          }
+        });
       });
-    });
+    }
 
-    async function loadModels() {
-      const res = await fetch("/api/models");
-      const data = await res.json();
-      catalog = data.models || [];
-      renderTable();
+    async function init() {
+      bindPresetButtons();
+      try {
+        const res = await fetch("api/models");
+        if (!res.ok) throw new Error("No local backend");
+        const data = await res.json();
+        if (!Array.isArray(data.models)) throw new Error("Invalid API response");
+
+        isStaticMode = false;
+        catalog = data.models;
+        modeBadge.textContent = "Live Local Mode";
+        modeBadge.classList.add("ok");
+        globalStatus.textContent = "First run per model downloads weights from Hugging Face.";
+        renderTable();
+      } catch (_err) {
+        isStaticMode = true;
+        modeBadge.textContent = "Static GitHub Pages Mode";
+        modeBadge.classList.add("warn");
+        staticBanner.classList.add("visible");
+        textInput.readOnly = true;
+        runAllBtn.style.display = "none";
+        globalStatus.textContent = "Pre-rendered audio samples loaded.";
+
+        const [catRes, manRes] = await Promise.all([
+          fetch("data/catalog.json"),
+          fetch("data/manifest.json"),
+        ]);
+        const catData = await catRes.json();
+        staticManifest = await manRes.json();
+        catalog = catData.models || [];
+        renderTable();
+
+        const firstBtn = document.querySelector(".preset-btn");
+        if (firstBtn) firstBtn.click();
+      }
     }
 
     function renderTable() {
@@ -298,18 +374,24 @@
           .join("");
 
         const zipFriendly = m.lambda_packaging.includes("Zip");
+        const actionControls = isStaticMode
+          ? `<div class="player-actions"><span class="mono">Voice: ${m.default_voice}</span></div>`
+          : `<div class="player-actions">
+               <select id="voice-${m.id}">${voiceOptions}</select>
+               <button type="button" id="btn-${m.id}" onclick="runModel('${m.id}')">Generate</button>
+             </div>`;
+
+        const statusBadge = isStaticMode
+          ? `<span class="badge ok">Pre-rendered</span>`
+          : `<span id="loaded-${m.id}" class="badge ${m.loaded ? "ok" : ""}">${m.loaded ? "Warm in RAM" : "Cold (not loaded)"}</span>`;
+
         tr.innerHTML = `
           <td>
             <strong>${m.name}</strong><br />
-            <span id="loaded-${m.id}" class="badge ${m.loaded ? "ok" : ""}">
-              ${m.loaded ? "Warm in RAM" : "Cold (not loaded)"}
-            </span>
+            ${statusBadge}
           </td>
           <td class="player-cell">
-            <div class="player-actions">
-              <select id="voice-${m.id}">${voiceOptions}</select>
-              <button type="button" id="btn-${m.id}" onclick="runModel('${m.id}')">Generate</button>
-            </div>
+            ${actionControls}
             <div id="player-wrap-${m.id}"></div>
             <div id="metrics-${m.id}" class="metrics"></div>
             <div id="error-${m.id}" class="error-msg"></div>
@@ -330,7 +412,31 @@
       }
     }
 
+    function applyStaticPreset(presetId) {
+      if (!staticManifest || !staticManifest.samples) return;
+      const samples = staticManifest.samples[presetId] || {};
+      for (const m of catalog) {
+        const s = samples[m.id];
+        const playerWrap = document.getElementById(`player-wrap-${m.id}`);
+        const metricsEl = document.getElementById(`metrics-${m.id}`);
+        const errorEl = document.getElementById(`error-${m.id}`);
+        errorEl.textContent = "";
+
+        if (!s || s.error) {
+          playerWrap.innerHTML = "";
+          metricsEl.textContent = "";
+          errorEl.textContent = s?.error ? `Unavailable: ${s.error}` : "Sample not found.";
+          continue;
+        }
+
+        latestResults[m.id] = s;
+        playerWrap.innerHTML = `<audio controls src="${s.audio_url}"></audio>`;
+        metricsEl.innerHTML = `Infer: <strong>${s.inference_time_s}s</strong> | Audio: <strong>${s.audio_duration_s}s</strong> | RTF: <strong>${s.rtf}</strong>`;
+      }
+    }
+
     async function runModel(modelId) {
+      if (isStaticMode) return;
       const text = textInput.value.trim();
       if (!text) return;
 
@@ -347,7 +453,7 @@
       metricsEl.textContent = "Synthesizing on CPU (downloading weights if first run)...";
 
       try {
-        const res = await fetch("/api/synthesize", {
+        const res = await fetch("api/synthesize", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -378,6 +484,7 @@
     }
 
     runAllBtn.addEventListener("click", async () => {
+      if (isStaticMode) return;
       runAllBtn.disabled = true;
       globalStatus.textContent = "Running models sequentially on CPU...";
       for (const m of catalog) {
@@ -416,7 +523,7 @@
       URL.revokeObjectURL(url);
     });
 
-    loadModels();
+    init();
   </script>
 </body>
 </html>
